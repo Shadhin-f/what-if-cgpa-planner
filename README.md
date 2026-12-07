@@ -4,23 +4,22 @@
 
 **[⬇ Get it on the Chrome Web Store](https://chromewebstore.google.com/detail/koekeocjmjcbinjpfpijockklageaknd?utm_source=item-share-cb)**
 
-A Chrome extension for North South University students. It turns your RDS **Grade History** page into a live CGPA calculator and "what-if" planner, adds a quick-glance widget for today's classes and attendance, and gives you a student dashboard on every new tab. None of it touches your real academic record.
+A Chrome extension for North South University students. It turns your RDS **Grade History** page into a live CGPA calculator and "what-if" planner, adds a quick-glance widget for today's classes and attendance, helps you build next semester's routine on RDS4, and gives you a student dashboard on every new tab. None of it touches your real academic record.
 
-The CGPA planner and Mini-RDS3 only activate on NSU RDS3 pages: the planner on `rds3.northsouth.edu/students/grade_history`, and Mini-RDS3 on that page plus the `landing` page. The new tab dashboard replaces Chrome's new tab page.
+The CGPA planner and Mini-RDS3 only activate on NSU RDS3 pages: the planner on `rds3.northsouth.edu/students/grade_history`, and Mini-RDS3 on that page plus the `landing` page. The Quick Routine Maker activates on the RDS4 Offered Courses page (`rds4.northsouth.ac.bd/offered_courses`). The new tab dashboard replaces Chrome's new tab page.
 
 This is an **open-source, community project**, built for NSU students by an NSU student. Contributions, bug reports, and feature ideas are very welcome. See [Contributing](#contributing) below.
 
-## What's new in 2.6.0
+## What's new in 2.7.0
 
-- **New name and icon:** now "What if CGPA for NSUers".
-- **Exclude courses:** remove any course (and every retake of it) from your CGPA with the × button in Edit Grades. The row turns gray, and + adds it back.
-- **Smarter, friendlier charts:** hover tooltips, semester labels, an honors zone on the trend chart, short tips under each chart (best semester, credits of A's needed for honors, and more), and a small celebration when a what-if reaches a new honors level. Charts now follow dark themes too.
-- **Bangladesh wallpapers and categories:** 8 new photos of Bangladesh for the new tab, with every wallpaper sorted into categories (Bangladesh, Landscapes, Plants & Flowers, Animals, Art & Abstract, Illustrations).
-- **Shuffle by category:** pick which categories to shuffle, and press Next for a fresh wallpaper.
-- **Redesigned Customize panel:** Wallpaper, Colors, Clock, Search Bar and Dashboard groups, each showing its current setting.
-- **Built-in help:** the toolbar popup is now a quick-start guide, a features tour and a Q&A.
-- **NSUmate links:** NSUmate replaces the old RDS2 link, and new tab links open in the same tab.
-- **Line icons instead of emoji** throughout, for a cleaner look on every OS.
+- **Quick Routine Maker on RDS4:** a routine planner at the top of the RDS4 Offered Courses page. It appears once the page's security check finishes and the course table loads.
+- **5 plans:** compare different routines side by side, and switch with the Plan tabs or Alt+1 to Alt+5.
+- **Add from anywhere:** a + button beside every course in the RDS4 table, plus a search box for any section by course, section, faculty, days or time.
+- **Clash checks:** time clash and same-day final exam warnings, before you add a course and in your plan.
+- **Weekly timetable and live seats:** see your week at a glance, with each section's current seat count.
+- **Share with a code:** share and import plans with a code. Codes work on NSUmate's Quick Planner too.
+- **New RDS4 address setting:** if the Offered Courses page moves, set the new link in the toolbar popup (Features → RDS4 address).
+- **Credits and community:** a small bottom-right card credits NSUmate, links to the NSUers Telegram and Messenger groups and NSUmate's Facebook page, and to the Chrome Web Store reviews.
 
 ## Gallery
 
@@ -51,6 +50,16 @@ The official grade history page shows you your CGPA, but it's static. Students c
 ### Mini-RDS3 (RDS3 home and Grade History)
 
 - Today's classes with times and rooms, your full weekly routine, and whether you were marked present in each course's last class.
+
+### Quick Routine Maker (RDS4 Offered Courses)
+
+- Appears at the top of the Offered Courses page once RDS4's security check finishes and the course table loads.
+- **5 plans** to compare routines side by side. Switch with the Plan tabs or Alt+1 to Alt+5.
+- A **+** button beside every course in the RDS4 table, plus a search box that finds any section by course, section (`CSE115.3`), faculty, days or time.
+- **Time clash** and **same-day final exam** warnings, shown before you add a course and listed under your plan.
+- A weekly timetable, the plan's courses with live seat counts, and **Share/Import** with a code. Codes use the same format as NSUmate's Quick Planner, so they work in both.
+- If the page moves, set the new address in the toolbar popup (Features → RDS4 address).
+- A small card in the bottom-right credits NSUmate, links to the community Telegram and Messenger groups and NSUmate's Facebook page, and asks for a Chrome Web Store review. It can shrink to a pill.
 
 ### New tab dashboard
 
@@ -86,6 +95,8 @@ The extension is made up of independent parts, all declared in `manifest.json`:
 
 - **Mini-RDS3** (`mini-rds3.js` + `mini-rds3.css`), injected into the landing page and the grade history page. It detects your current semester, fetches your registered courses and per-course attendance from your own RDS3 session (same-origin requests only, cached for a few minutes), and shows them in a floating "Today" / "Full Routine" widget.
 
+- **Quick Routine Maker** (`rds4-routine.js` + `rds4-routine.css`), injected into the RDS4 Offered Courses page. It waits for the course table (the page sits behind a Cloudflare check), reads every section by loading the same page once more (DataTables only keeps one page of rows on screen), and saves plans in `chrome.storage.local`. When a student sets a new address in the popup, `background.js` registers the same script there with `chrome.scripting`, once they allow that site.
+
 - **New tab dashboard** (`newtab.html`, `newtab.js`, `newtab.css`), Chrome's new tab override. It reads the grades and routine the other two parts cache in `chrome.storage.local` when you visit RDS3.
 
 - **Popup** (`popup.html` + `popup.js`): the help guide behind the toolbar button.
@@ -110,6 +121,7 @@ To run a development build instead (e.g. to test a change before it's published)
 ## Privacy
 
 - There is no backend and no third-party data sharing. The CGPA planner and Mini-RDS3 only talk to `rds3.northsouth.edu`, using your own logged-in session, to read your grades, routine and attendance.
+- The Quick Routine Maker reads the public RDS4 Offered Courses page and keeps your routine plans in your own browser. Share codes are only sent where you paste them.
 - Your grades, what-if edits, excluded courses and planned semesters are stored only in your own browser (`chrome.storage.local`), keyed to your student ID so multiple students on a shared computer don't see each other's plans.
 - The new tab page loads public assets only: wallpaper photos from Unsplash, link icons from Google's favicon service, and clock fonts from Google Fonts. None of these requests include your data.
 - The extension sends anonymous, aggregated usage events (e.g. which panel or tab was opened) to Google Analytics via a write-only Measurement Protocol key, purely to understand feature usage. No grades, course data or personally identifying information are included.
@@ -123,7 +135,7 @@ Pull requests, issues, and ideas are all welcome. This is meant to be a communit
 - Support for waiver/transfer credits in the CGPA math
 - A Firefox port
 
-To contribute: fork the repo, make your changes (`content.js`/`content.css` for the CGPA planner, `mini-rds3.js`/`mini-rds3.css` for Mini-RDS3, `newtab.*` for the new tab dashboard, `popup.*` for the help popup, or `manifest.json`), test by loading it unpacked, and open a PR.
+To contribute: fork the repo, make your changes (`content.js`/`content.css` for the CGPA planner, `mini-rds3.js`/`mini-rds3.css` for Mini-RDS3, `rds4-routine.*` for the Quick Routine Maker, `newtab.*` for the new tab dashboard, `popup.*` for the help popup, or `manifest.json`), test by loading it unpacked, and open a PR.
 
 ## License
 

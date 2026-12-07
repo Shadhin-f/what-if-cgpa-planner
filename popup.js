@@ -107,5 +107,84 @@
     if (link) link.addEventListener('click', () => track(event));
   });
 
+  // ---- RDS4 address for the Quick Routine Maker ----
+  // background.js reads this key and runs the routine maker on the saved page
+  // once the student allows the extension on that site.
+  const RDS4_URL_KEY = 'gpap_rds4_url_v1';
+  const RDS4_DEFAULT_URL = 'https://rds4.northsouth.ac.bd/offered_courses';
+  const rds4Form = document.getElementById('pop-rds4-form');
+  const rds4Input = document.getElementById('pop-rds4-url');
+  const rds4Status = document.getElementById('pop-rds4-status');
+  const rds4Open = document.getElementById('pop-rds4-open');
+  const rds4Reset = document.getElementById('pop-rds4-reset');
+
+  function setRds4Status(text, kind) {
+    rds4Status.textContent = text;
+    rds4Status.className = 'pop-field-status' + (kind ? ` is-${kind}` : '');
+  }
+
+  // Accepts "rds5.northsouth.ac.bd", a full link, or a link with extra bits.
+  function normalizeRds4Url(text) {
+    let raw = String(text || '').trim();
+    if (!raw) return null;
+    if (!/^[a-z]+:\/\//i.test(raw)) raw = `https://${raw}`;
+    try {
+      const url = new URL(raw);
+      if ((url.protocol !== 'https:' && url.protocol !== 'http:') || !url.hostname.includes('.')) return null;
+      const path = url.pathname.replace(/\/+$/, '');
+      return `${url.protocol}//${url.hostname}${path || '/offered_courses'}`;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function showRds4Url(url) {
+    rds4Input.value = url;
+    rds4Open.href = url;
+    const routineLink = document.getElementById('pop-open-rds4');
+    if (routineLink) routineLink.href = url;
+  }
+
+  if (rds4Form) {
+    chrome.storage.local.get(RDS4_URL_KEY).then(async (r) => {
+      const url = r[RDS4_URL_KEY] || RDS4_DEFAULT_URL;
+      showRds4Url(url);
+      if (url === RDS4_DEFAULT_URL) return;
+      const origin = `${new URL(url).protocol}//${new URL(url).hostname}/*`;
+      const allowed = await chrome.permissions.contains({ origins: [origin] });
+      setRds4Status(allowed ? 'Active on this address.' : 'Not allowed yet. Press Save to allow it.', allowed ? 'ok' : 'error');
+    });
+
+    rds4Form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const url = normalizeRds4Url(rds4Input.value);
+      if (!url) {
+        setRds4Status('That doesn\'t look like a web address.', 'error');
+        return;
+      }
+      showRds4Url(url);
+      chrome.storage.local.set({ [RDS4_URL_KEY]: url });
+      track('popup_set_rds4_url', { is_default: url === RDS4_DEFAULT_URL });
+      if (url === RDS4_DEFAULT_URL) {
+        setRds4Status('Saved. Using the default address.', 'ok');
+        return;
+      }
+      const parsed = new URL(url);
+      // Must run straight from the click, so no awaits before this call.
+      chrome.permissions.request({ origins: [`${parsed.protocol}//${parsed.hostname}/*`] }).then((granted) => {
+        setRds4Status(granted ? 'Saved. Reload that page to see it.' : 'Saved, but it needs permission. Press Save again and choose Allow.', granted ? 'ok' : 'error');
+      }).catch(() => setRds4Status('Couldn\'t ask for permission on that address.', 'error'));
+    });
+
+    rds4Reset.addEventListener('click', () => {
+      chrome.storage.local.set({ [RDS4_URL_KEY]: RDS4_DEFAULT_URL });
+      showRds4Url(RDS4_DEFAULT_URL);
+      setRds4Status('Back to the default address.', 'ok');
+      track('popup_reset_rds4_url');
+    });
+
+    rds4Open.addEventListener('click', () => track('popup_click_rds4'));
+  }
+
   track('popup_open');
 })();

@@ -78,6 +78,20 @@
 
   .pop-tip { margin-top: 12px; padding: 8px 10px; border-radius: var(--gpap-radius-sm); background: var(--gpap-accent-soft); color: var(--gpap-accent-dark); font-size: 11px; }
 
+  /* RDS4 address setting */
+  .pop-field { display: flex; gap: 6px; margin-top: 8px; }
+  .pop-field input {
+    flex: 1; min-width: 0; padding: 7px 9px; border-radius: var(--gpap-radius-sm); border: 1px solid var(--gpap-border);
+    background: var(--gpap-bg); color: var(--gpap-ink); font: 500 11.5px var(--gpap-font);
+  }
+  .pop-field input:focus { outline: none; border-color: var(--gpap-accent); box-shadow: 0 0 0 3px var(--gpap-accent-soft); }
+  .pop-field .pop-btn { flex: none; padding: 7px 12px; }
+  .pop-field-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 11px; }
+  .pop-link-btn { flex: none; white-space: nowrap; border: none; background: none; padding: 0; color: var(--gpap-accent-dark); font: 600 11px var(--gpap-font); text-decoration: underline; cursor: pointer; }
+  .pop-field-status { flex: 1; min-width: 0; color: var(--gpap-ink-soft); }
+  .pop-field-status.is-ok { color: #3f7d4f; }
+  .pop-field-status.is-error { color: #b0574b; }
+
   /* Feature cards + Q&A use the same collapsible style */
   details.pop-item { background: var(--gpap-surface); border: 1px solid var(--gpap-border); border-radius: var(--gpap-radius-sm); }
   details.pop-item + details.pop-item { margin-top: 6px; }
@@ -139,7 +153,8 @@
         <li><span class="pop-step-num">1</span><div><b>Log in to RDS3</b><span>Use your normal NSU student portal login. The extension never sees your password.</span></div></li>
         <li><span class="pop-step-num">2</span><div><b>Open your Grade History</b><span>Click <b>Analyze CGPA</b> at the bottom-right to open the planner.</span></div></li>
         <li><span class="pop-step-num">3</span><div><b>Check today's classes</b><span>On the RDS3 home or Grade History page, click <b>Mini-RDS3</b> for your routine and attendance.</span></div></li>
-        <li><span class="pop-step-num">4</span><div><b>Open a new tab</b><span>Your CGPA, classes, attendance and to-dos appear there. Click the <svg class="pop-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> button to customize it.</span></div></li>
+        <li><span class="pop-step-num">4</span><div><b>Plan next semester's routine</b><span>On RDS4 <b>Offered Courses</b>, the <b>Quick Routine Maker</b> sits at the top. Press <b>+</b> beside any course to add it.</span></div></li>
+        <li><span class="pop-step-num">5</span><div><b>Open a new tab</b><span>Your CGPA, classes, attendance and to-dos appear there. Click the <svg class="pop-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> button to customize it.</span></div></li>
       </ol>
       <div class="pop-actions">
         <a class="pop-btn" id="pop-open-grades" href="https://rds3.northsouth.edu/students/grade_history" target="_blank" rel="noopener noreferrer">Open Grade History</a>
@@ -194,6 +209,32 @@
         </ul></div>
       </details>
 
+      <h2>Quick Routine Maker <span class="pop-item-where">· RDS4 Offered Courses</span></h2>
+      <details class="pop-item">
+        <summary><span class="pop-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>Plan your routine</summary>
+        <div class="pop-item-body"><ul>
+          <li><b>5 plans</b> to compare different routines. Switch with the Plan tabs or <kbd>Alt</kbd>+<kbd>1</kbd> to <kbd>5</kbd>.</li>
+          <li>Press <b>+</b> beside any course in the RDS4 table, or search by course, faculty, day or time.</li>
+          <li><b>Time clash</b> and <b>same-day final exam</b> warnings, before and after you add a course.</li>
+          <li>Live seat counts, a weekly timetable, and <b>Share</b>/<b>Import</b> with a code. Codes also work on NSUmate.</li>
+        </ul></div>
+      </details>
+      <details class="pop-item" id="pop-rds4-item">
+        <summary><span class="pop-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>RDS4 address</summary>
+        <div class="pop-item-body">
+          If the Offered Courses page moves to a new link, paste it here so the Quick Routine Maker follows it. You'll be asked to allow the extension on that site.
+          <form class="pop-field" id="pop-rds4-form">
+            <input id="pop-rds4-url" type="text" inputmode="url" spellcheck="false" autocomplete="off" placeholder="https://rds4.northsouth.ac.bd/offered_courses" aria-label="Offered Courses page address" />
+            <button class="pop-btn" type="submit">Save</button>
+          </form>
+          <div class="pop-field-row">
+            <a class="pop-link-btn" id="pop-rds4-open" href="https://rds4.northsouth.ac.bd/offered_courses" target="_blank" rel="noopener noreferrer">Open page</a>
+            <button class="pop-link-btn" id="pop-rds4-reset" type="button">Use default</button>
+            <span class="pop-field-status" id="pop-rds4-status" role="status"></span>
+          </div>
+        </div>
+      </details>
+
       <h2>New tab dashboard <span class="pop-item-where">· any new tab</span></h2>
       <details class="pop-item">
         <summary><span class="pop-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>Your dashboard</summary>
@@ -219,12 +260,16 @@
     <section class="pop-panel pop-qa" id="panel-qa" role="tabpanel" aria-labelledby="tab-qa" hidden>
       <h2>Questions &amp; answers</h2>
       <details class="pop-item">
+        <summary>The Quick Routine Maker doesn't show up.</summary>
+        <div class="pop-item-body">It appears after RDS4's security check finishes and the course table loads. If RDS4 moved to a new link, set it under Features → <b>RDS4 address</b>.</div>
+      </details>
+      <details class="pop-item">
         <summary>Does editing grades change my real result?</summary>
         <div class="pop-item-body">No. What-ifs, excluded courses and planned semesters are only saved in your browser. Nothing is ever sent to RDS3.</div>
       </details>
       <details class="pop-item">
         <summary>Is my data safe?</summary>
-        <div class="pop-item-body">Yes. There's no account and no server. Your grades and plans stay in your own browser, and the extension only talks to RDS3 using your own login. Anonymous usage counts (like "a tab was opened") help improve it, and never include grades or personal details.</div>
+        <div class="pop-item-body">Yes. There's no account and no server. Your grades and plans stay in your own browser, and the extension only talks to RDS3 (using your own login) and the public RDS4 Offered Courses page. Anonymous usage counts (like "a tab was opened") help improve it, and never include grades or personal details.</div>
       </details>
       <details class="pop-item">
         <summary>Why is my new tab empty or asking me to log in?</summary>

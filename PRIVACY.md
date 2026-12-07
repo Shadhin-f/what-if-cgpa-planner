@@ -1,6 +1,6 @@
 # Privacy Policy — What if CGPA for NSUers
 
-**Last updated: November 18, 2026** (version 2.6.0)
+**Last updated: December 7, 2026** (version 2.7.0)
 
 What if CGPA for NSUers ("the extension") is a browser extension built for North South University (NSU) students to analyze and simulate their CGPA, keep a quick-glance widget for their routine and attendance, and optionally use a customizable new-tab dashboard. This policy explains what data the extension accesses, stores, and shares, and it applies to every feature the extension ships — not just the grade analyzer.
 
@@ -17,7 +17,11 @@ To build its views, the extension also loads a few other RDS3 pages in the backg
 - your **attendance pages** (registered courses, class times, rooms, and per-course attendance), for the Mini-RDS3 widget;
 - the **faculty evaluation page** and the RDS3 home page, only to work out which semester is current.
 
-These requests go only to `rds3.northsouth.edu`. The extension does not access your login credentials, password, or anything from the login flow itself, and it does not run on, or read data from, any other website.
+These requests go only to `rds3.northsouth.edu`. The extension does not access your login credentials, password, or anything from the login flow itself.
+
+The **Quick Routine Maker** runs on the public RDS4 **Offered Courses** page (`rds4.northsouth.ac.bd/offered_courses`), which needs no login. It reads the course list on that page (course, section, faculty, time, room and seats) and loads the same page once more in the background so it can search every section, not just the ones on screen. If you set a different Offered Courses address in the toolbar popup, it does the same on that address only, after you allow the extension on that site.
+
+The extension does not run on, or read data from, any other website.
 
 ## 2. Information We Store On Your Device
 
@@ -26,6 +30,7 @@ All of the data below is stored using Chrome's `chrome.storage.local` API, which
 - **What-if grade edits, excluded courses, and planned semesters** (Edit Grades / Plan Ahead), keyed to your student ID so that if multiple students share a computer, each only sees their own saved plan.
 - **A local snapshot of your grades, attendance, and routine**, mirrored from the pages in Section 1, used to populate the CGPA journey, attendance, and routine widgets on the new-tab dashboard.
 - **New-tab dashboard preferences and content**, if you use it: color theme, wallpaper settings (chosen wallpaper, shuffle categories and frequency, a custom image URL if you provide one, and text color), clock style, search bar style, section layout/order, saved favorite links, to-do list and weekly to-do items, and focus-timer state.
+- **Routine plans** from the Quick Routine Maker: up to five plans of course sections (course, section, faculty, time and room), which plan you were viewing, whether the panel is hidden, and the Offered Courses address if you changed it. Share codes are made in your browser and only go where you paste them.
 - **Small interface preferences**, such as whether the planner's chart is collapsed and which tab of the toolbar popup you viewed last.
 
 Uninstalling the extension, or clearing your browser's site data for the extension, permanently deletes all of this.
@@ -62,7 +67,7 @@ We do not sell, rent, or disclose any user data to advertisers or data brokers. 
 - Data described in Section 2 stays on your device until you delete it in-extension, uninstall the extension, or clear the extension's site data in Chrome.
 - The random analytics identifier described in Section 3 is reset if you uninstall the extension or clear its storage.
 - You can turn off wallpapers, hide sections such as Quick Links and Favorite Links, or switch the new tab to minimal mode at any time from the Customize panel, which stops the related network requests in Section 4.
-- Links in the extension (for example to RDS3, Canvas, NSUmate, or the developer's LinkedIn) are ordinary links: nothing is sent to those sites unless you click one.
+- Links in the extension (for example to RDS3, Canvas, NSUmate, the community Telegram and Messenger groups, NSUmate's Facebook page, the Chrome Web Store, or the developer's LinkedIn) are ordinary links: nothing is sent to those sites unless you click one.
 
 ## 8. Permissions
 
@@ -71,6 +76,8 @@ The extension requests:
 - `storage` — to save your what-if plan and new-tab preferences locally, as described in Section 2.
 - `search` — to send new-tab search-bar queries to your Chrome default search engine via the Chrome Search API, as described in Section 4.
 - Content scripts limited to two pages under `rds3.northsouth.edu` (`/students/grade_history` and `/students/landing`) — to show the CGPA planner and Mini-RDS3 widget described in Section 1. The background page loads described there stay on `rds3.northsouth.edu`.
+- A content script on `rds4.northsouth.ac.bd/offered_courses` — to show the Quick Routine Maker described in Section 1.
+- `scripting` and optional host access — used only if you set a new Offered Courses address in the popup. Chrome then asks you to allow that one site, and the extension runs the Quick Routine Maker there. No site is allowed unless you approve it, and you can remove it any time in Chrome's extension settings.
 - A new-tab page override (`chrome_url_overrides`) — to show the optional dashboard described in Section 2.
 
 It requests no other permissions.
